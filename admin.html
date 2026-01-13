@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel - TrustEarnBD</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f7f6; padding: 20px; }
+        .card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .status-btn { background: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+        h1 { color: #333; text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>Admin Control Panel</h1>
+    
+    <h3>পেমেন্ট রিকোয়েস্টসমূহ:</h3>
+    <div id="requestList">লোডিং হচ্ছে...</div>
+
+    <script>
+        const firebaseConfig = { databaseURL: "https://trustearnbd-default-rtdb.firebaseio.com/" };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // ডাটাবেস থেকে রিকোয়েস্টগুলো পড়া
+        database.ref('withdraw_requests').on('value', (snapshot) => {
+            const listDiv = document.getElementById('requestList');
+            listDiv.innerHTML = "";
+            snapshot.forEach((childSnapshot) => {
+                const data = childSnapshot.val();
+                const id = childSnapshot.key;
+                listDiv.innerHTML += `
+                    <div class="card">
+                        <p><strong>ইউজার:</strong> ${data.email}</p>
+                        <p><strong>নম্বর:</strong> ${data.phone} (${data.method})</p>
+                        <p><strong>টাকা:</strong> ৳${data.amount}</p>
+                        <p><strong>অবস্থা:</strong> ${data.status}</p>
+                        <button class="status-btn" onclick="approve('${id}')">Paid করে দিন</button>
+                    </div>
+                `;
+            });
+        });
+
+        function approve(id) {
+            database.ref('withdraw_requests/' + id).update({ status: "Paid" });
+            alert("পেমেন্ট সফলভাবে আপডেট হয়েছে!");
+        }
+    </script>
+</body>
+</html>

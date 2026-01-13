@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw - TrustEarnBD</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        h2 { text-align: center; color: #28a745; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .btn-submit { background: #28a745; color: white; border: none; padding: 12px; width: 100%; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .back-btn { display: block; text-align: center; margin-top: 15px; text-decoration: none; color: #666; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>টাকা উত্তোলন</h2>
+        <p style="text-align: center; color: #666;">আপনার বর্তমান ব্যালেন্স: ৳ <span id="currentBal">0.00</span></p>
+        
+        <div class="input-group">
+            <label>পেমেন্ট মেথড</label>
+            <select id="method">
+                <option value="bKash">বিকাশ (Personal)</option>
+                <option value="Nagad">নগদ (Personal)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>আপনার নম্বর</label>
+            <input type="number" id="phone" placeholder="017xxxxxxxx">
+        </div>
+
+        <div class="input-group">
+            <label>টাকার পরিমাণ (মিনিমাম ৫০০)</label>
+            <input type="number" id="amount" placeholder="৫০০">
+        </div>
+
+        <button class="btn-submit" onclick="requestWithdraw()">রিকোয়েস্ট পাঠান</button>
+        <a href="dashboard.html" class="back-btn">ফিরে যান</a>
+    </div>
+
+    <script>
+        // আপনার Firebase কানেকশন
+        const firebaseConfig = { databaseURL: "https://trustearnbd-default-rtdb.firebaseio.com/" };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let userBalance = 0;
+
+        // ইউজারের বর্তমান ব্যালেন্স চেক করা
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                database.ref('users/' + user.uid).on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    userBalance = data ? data.balance : 0;
+                    document.getElementById('currentBal').innerText = userBalance.toFixed(2);
+                });
+            } else {
+                window.location.href = "auth.html";
+            }
+        });
+
+        function requestWithdraw() {
+            const method = document.getElementById('method').value;
+            const phone = document.getElementById('phone').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+
+            if (!phone || !amount) {
+                alert("সবগুলো তথ্য সঠিকভাবে দিন।");
+                return;
+            }
+
+            if (amount < 500) {
+                alert("উত্তোলনের জন্য কমপক্ষে ৫০০ টাকা লাগবে।");
+                return;
+            }
+
+            if (amount > userBalance) {
+                alert("আপনার একাউন্টে পর্যাপ্ত ব্যালেন্স নেই।");
+                return;
+            }
+
+            const user = firebase.auth().currentUser;
+            const requestID = Date.now();
+
+            // ডাটাবেসে পেমেন্ট রিকোয়েস্ট সেভ করা
+            database.ref('withdraw_requests/' + requestID).set({
+                uid: user.uid,
+                email: user.email,
+                method: method,
+                phone: phone,
+                amount: amount,
+                status: "Pending"
+            }).then(() => {
+                // ব্যালেন্স থেকে টাকা কেটে নেওয়া
+                database.ref('users/' + user.uid).update({
+                    balance: userBalance - amount
+                });
+                alert("আপনার রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে। ২৪ ঘণ্টার মধ্যে পেমেন্ট পাবেন।");
+                window.location.href = "dashboard.html";
+            });
+        }
+    </script>
+</body>
+</html>

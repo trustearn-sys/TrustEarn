@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TrustEarnBD</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; }
+        .header { background: #28a745; color: white; padding: 20px; text-align: center; font-size: 24px; font-weight: bold; }
+        .container { padding: 20px; }
+        .balance-card { background: white; border-radius: 15px; padding: 30px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .balance-amount { font-size: 36px; color: #28a745; font-weight: bold; margin: 10px 0; }
+        .task-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .task-card { background: white; padding: 15px; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .task-title { font-weight: bold; font-size: 14px; margin-bottom: 5px; }
+        .btn-work { background: #007bff; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 5px; font-weight: bold; }
+        .btn-withdraw { background: #ffc107; color: #000; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 10px 30px; border-radius: 5px; cursor: pointer; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">TrustEarnBD User Panel</div>
+
+    <div class="container">
+        <div class="balance-card">
+            <p style="color: #666; margin: 0;">আপনার মোট ব্যালেন্স</p>
+            <div class="balance-amount">৳ <span id="userBalance">0.00</span></div>
+            <button class="btn-withdraw" onclick="alert('উত্তোলনের জন্য কমপক্ষে ৫০০ টাকা লাগবে।')">টাকা উত্তোলন</button>
+        </div>
+
+        <h3 style="color: #333; margin-bottom: 10px;">আজকের কাজ (High Reward)</h3>
+        <div class="task-grid">
+            <div class="task-card">
+                <div class="task-title">ডেইলি বোনাস</div>
+                <div style="color: #28a745; font-size: 12px;">পুরষ্কার: ৳ ২০.০০</div>
+                <button class="btn-work" onclick="addMoney(20)">ক্লেম করুন</button>
+            </div>
+            <div class="task-card">
+                <div class="task-title">ভিডিও দেখা</div>
+                <div style="color: #28a745; font-size: 12px;">পুরষ্কার: ৳ ১০.০০</div>
+                <button class="btn-work" onclick="addMoney(10)">শুরু করুন</button>
+            </div>
+            <div class="task-card">
+                <div class="task-title">পেজ লাইক</div>
+                <div style="color: #28a745; font-size: 12px;">পুরষ্কার: ৳ ৮.০০</div>
+                <button class="btn-work" onclick="addMoney(8)">কাজ করুন</button>
+            </div>
+            <div class="task-card">
+                <div class="task-title">সাবস্ক্রাইব</div>
+                <div style="color: #28a745; font-size: 12px;">পুরষ্কার: ৳ ৮.০০</div>
+                <button class="btn-work" onclick="addMoney(8)">কাজ করুন</button>
+            </div>
+        </div>
+
+        <center>
+            <button class="btn-logout" onclick="logout()">লগআউট করুন</button>
+        </center>
+    </div>
+
+    <script>
+        let balance = 0.00;
+
+        function addMoney(amount) {
+            balance += amount;
+            document.getElementById('userBalance').innerText = balance.toFixed(2);
+            alert("অভিনন্দন! আপনার ব্যালেন্সে ৳" + amount + " যোগ করা হয়েছে।");
+        }
+
+        function logout() {
+            window.location.href = "auth.html";
+        }
+    </script>
+
+</body>
+</html>
+    
